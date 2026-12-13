@@ -70,7 +70,7 @@ body.f-nonot #tpNt{display:none}body.f-nowx #wxB{display:none!important}
 .perf p{margin:6px 2px 0;font-size:14px;font-style:italic;opacity:.75}
 </style>
 <section id="home" aria-label="Projetos">
-  <p class="ver">Versão 4.1 · edição Galáxia</p>
+  <p class="ver">Versão 4.7 · edição Galáxia</p>
   <h1>Holomesa</h1>
   <p class="sub">Escolha um projeto ou comece um novo.</p>
   <div id="plist"></div>
@@ -814,7 +814,7 @@ function draw0(){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality=qi===0
     if(r.v&&!ghost&&Math.max(w,h)>=Q().still)vis.add(it.lib);
     if(it.rf){if(roofA<=.01)continue;al*=roofA}
     if(it.lod){const k=lodK(it,z);if(k<=0)continue;al*=k}else if(it.reg&&lodMax>0)al*=1-.62*lodMax;
-    if(world==="space"&&(cruise||cvHold)){const ca=cvAlpha(it);if(ca<=.01)continue;al*=ca;if(cruise&&cruise.cv&&cruise.cv.has(it))drawFlame(it,z,sx,sy)}
+    if(world==="space"&&(cruise||cvHold)){const ca=cvAlpha(it);if(ca<=.01)continue;al*=ca;if(cruise&&cruise.cv&&cruise.cv.has(it))(flQ||(flQ=[])).push(()=>drawFlame(it,z,sx,sy))}
     if(world==="space"&&spLive&&isRockLib(it.lib)){const TT=LV_T(),hh=hashU(it.u);ox+=Math.sin(TT*(.08+hh*.1)+hh*40)*w*.05;oy+=Math.cos(TT*(.07+hh*.08)+hh*70)*h*.05;st*=1;it._sp=(hh-.5)*.12*TT}else it._sp=0;
     it._fs=1;if(world==="space"&&!hyp&&kindOf(it.kind)==="token"&&!isRockLib(it.lib)&&!it.fx&&!ghost){const L=shipLife(it,z,w,h,nowF);ox+=L.ox;oy+=L.oy;it._sp+=L.sp;it._fs=L.sc}
     if(!ghost&&kindOf(it.kind)==="token")drawShipShadow(it,r,sx+ox*(it._fs!==undefined&&world==="space"?.35:1),sy+oy*(it._fs!==undefined&&world==="space"?.35:1),w*st,h,al,z);
@@ -826,16 +826,18 @@ function draw0(){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality=qi===0
     if(r.v){anyVideo=true;drawVideo(r,w,h)}
     else if(it.tile)drawFloorTile(it,r,w,h,z);
     else{ctx.drawImage(pick(r,w*dpr),-w/2,-h/2,w,h);if(!ghost)drawGlow(it,r,w,h,al<1?al:1)}
-    ctx.restore()}
+    ctx.restore();flushFl()}
+  flushFl();
   for(const id in res){const r=res[id];if(!r.v)continue;const A=r.v[r.act];
     if(vis.has(id)){if(A.paused&&r.ready)A.play().catch(()=>{})}else if(!A.paused){A.pause();r.v[1-r.act].pause()}}
   if(world==="space"&&stars&&!hyp)drawFore(z);
+  if(!SPECT&&fOn("pcf"))drawPcFrame();
   if(!imm)for(const it of items)if(it.dest&&it.kind!=="pin"&&!it.q&&!it._off)destLabel(it,z);
   let wxOn=false;if(world==="pl"){wxOn=drawSkyHaze(z,nowF)|drawWx(z,nowF);drawMsel(z)}else if(world==="in"&&(msel.length||(g&&g.m==="marq")))drawMsel(z);
   if(world==="space"){apStep(performance.now());drawApMarks(z)}const flOn=drawFl(z);hasVideo=vis.size>0;const fxOn=drawShots(z)|drawShield(z)|drawTract(z)|drawInFx(z)|(world==="space"?drawSpeed(z,performance.now()):false)|drawFog(z);if(world==="in"&&battle)inAlarm();{const lf=trOn||vivOn||apAny||flOn;trOn=false;vivOn=false;return anyVideo||fxOn||crOn||inOn||rfOn||wxOn||swayOn||spLive||lf}}
 let hasVideo=false,lastDraw=0,lowRes=false,swayOn=false;
 let hvT=0;function loop(now){requestAnimationFrame(loop);stepTurb(now);if(!dirty)return;
-  const moving=g!=null||!!tract||apAny||!!pilot||shots.length>0||booms.length>0||!!hyp||!!cruise||camAnim>0||(world==="in"&&(inMood.mv>0||battle));if(hasVideo&&!moving&&now-lastDraw<Q().frame)return;if(world==="in"&&!moving&&now-lastDraw<33)return;if(world==="space"&&!moving&&now-lastDraw<40)return;
+  const moving=g!=null||!!tract||apAny||!!pilot||shots.length>0||booms.length>0||!!hyp||!!cruise||camAnim>0||(world==="in"&&(inMood.mv>0||battle));if(hasVideo&&!moving&&now-lastDraw<Q().frame)return;if(world==="in"&&!moving&&now-lastDraw<33)return;if(world==="space"&&!moving&&now-lastDraw<50)return;
   if(hasVideo!==lowRes){if(!hvT)hvT=now;if(now-hvT>1500&&!camAnim&&!hyp&&g==null&&!camFast){lowRes=hasVideo;hvT=0;sizeCanvas()}}else hvT=0;
   lastDraw=now;dirty=false;if(draw())dirty=true;
   /* qualidade automática: se ficar travando enquanto algo se mexe, baixa um pouco a resolução; se sobrar fôlego, volta */
@@ -1250,14 +1252,18 @@ function spPut(im,x,y,w,rot,al){if(!im||!im.naturalWidth||al<=.01)return;const h
   if(sx+rr<0||sx-rr>W||sy+rr<0||sy-rr>H)return;ctx.save();ctx.globalAlpha=al;ctx.translate(sx,sy);if(rot)ctx.rotate(rot);ctx.drawImage(im,-w*spZ/2,-h*spZ/2,w*spZ,h*spZ);ctx.restore()}
 /* estrelas: várias "redes" de tamanhos diferentes; as finas só aparecem (suavemente) quando há espaço na tela */
 /* md 0: estrelas paradas (vão para uma camada pronta, guardada); md 1: só as que cintilam, desenhadas a cada quadro */
+/* as estrelas de cada pedaço do céu são sorteadas uma vez e guardadas (antes eram sorteadas de novo a cada quadro) */
+const STCL=new Map();
+function starCell(seed,k,cx,cy,C,S,M,P){const key=seed+"|"+k+"|"+cx+"|"+cy;let L=STCL.get(key);if(L)return L;if(STCL.size>8000)STCL.clear();
+  const r=srand(seed+k*13,cx,cy),n=r()<.4?1:r()<.7?2:3;L=[];for(let q=0;q<n;q++){const t=r(),im=t<.045?P[Math.floor(r()*P.length)]:t<.2?M[Math.floor(r()*M.length)]:S[Math.floor(r()*S.length)];
+    const wx=(cx+r())*C,wy=(cy+r())*C,px=t<.045?28+r()*16:t<.2?17+r()*7:10+r()*7,a0=.55+r()*.45,tw=r(),ts=.6+r()*1.2,tp=r()*6.28;L.push([im,wx,wy,px,a0,tw,ts,tp])}
+  STCL.set(key,L);return L}
 function drawStarsL(z,f,seed,sc,al,md){const zl=md?lzf(z,f):z,X=md?cam.x+starOff.x:cam.x,Y=md?cam.y+starOff.y:cam.y,TT=LV_T(),S=SPI.st,M=SPI.md,P=SPI.sp;
   for(let k=0;k<9;k++){const C=600*Math.pow(2,k),s=C*zl;if(s<38)continue;const fa=smt(38,110,s);
     const x0=Math.floor((X-W/2/zl)/C),x1=Math.floor((X+W/2/zl)/C),y0=Math.floor((Y-H/2/zl)/C),y1=Math.floor((Y+H/2/zl)/C);if((x1-x0+1)*(y1-y0+1)>260)continue;
-    for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){const r=srand(seed+k*13,cx,cy),n=r()<.4?1:r()<.7?2:3;for(let q=0;q<n;q++){
-      const t=r(),im=t<.045?P[Math.floor(r()*P.length)]:t<.2?M[Math.floor(r()*M.length)]:S[Math.floor(r()*S.length)];const wx=(cx+r())*C,wy=(cy+r())*C;
-      const px=(t<.045?28+r()*16:t<.2?17+r()*7:10+r()*7)*sc,a0=.55+r()*.45,tw=r(),ts=.6+r()*1.2,tp=r()*6.28;
-      if(!im||!im.naturalWidth)continue;const sx=(wx-X)*zl+W/2,sy=(wy-Y)*zl+H/2;if(sx<-px||sx>W+px||sy<-px||sy>H+px)continue;
-      if((tw<.18)!==!!md)continue;let a=fa*al*a0;if(md)a*=.62+.38*Math.sin(TT*ts+tp);ctx.globalAlpha=a;ctx.drawImage(im,sx-px/2,sy-px/2,px,px)}}}
+    for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){const L=starCell(seed,k,cx,cy,C,S,M,P);for(let q=0;q<L.length;q++){const e=L[q];
+      if((e[5]<.18)!==!!md)continue;const im=e[0];if(!im||!im.naturalWidth)continue;const px=e[3]*sc,sx=(e[1]-X)*zl+W/2,sy=(e[2]-Y)*zl+H/2;if(sx<-px||sx>W+px||sy<-px||sy>H+px)continue;
+      let a=fa*al*e[4];if(md)a*=.62+.38*Math.sin(TT*e[6]+e[7]);ctx.globalAlpha=a;ctx.drawImage(im,sx-px/2,sy-px/2,px,px)}}}
   ctx.globalAlpha=1}
 /* nebulosas vivas: poucas, grandes e bem transparentes, em várias camadas (longe/perto);
    derivam, "respiram" e giram devagar sozinhas, mesmo com a tela parada */
@@ -1316,6 +1322,12 @@ function drawFore(z){if(!fOn("live"))return;const N=SPI.neb;if(!N||!N.length)ret
   const Wp=W+80,Hp=H+80;for(const p of FDU){const x=(((p.x*Wp-foreO.x*p.k+TT*9*p.k+Math.sin(TT*.3+p.ph)*14)%Wp)+Wp)%Wp-40,y=(((p.y*Hp-foreO.y*p.k+TT*4*p.k+Math.cos(TT*.25+p.ph)*10)%Hp)+Hp)%Hp-40;
     ctx.globalAlpha=(.1+.1*Math.sin(TT*.6+p.ph)+.08)*(p.s>20?.7:1);ctx.drawImage(dustSpr(p.c),x-p.s/2,y-p.s/2,p.s,p.s)}
   ctx.restore();spLive=true}
+/* moldura do computador: mostra, na tela do mestre, o pedaço que um jogador com tela deitada (16:9) vai ver.
+   a tela do jogador casa o lado mais curto dela com o lado mais curto da do mestre */
+function drawPcFrame(){const m=Math.min(W,H),h=m,w=m*16/9,x=W/2-w/2,y=H/2-h/2;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
+  ctx.fillStyle="rgba(0,0,0,.38)";if(y>0){ctx.fillRect(0,0,W,y);ctx.fillRect(0,y+h,W,H-y-h)}if(x>0){ctx.fillRect(0,y,x,h);ctx.fillRect(x+w,y,W-x-w,h)}
+  ctx.strokeStyle="rgba(217,178,103,.9)";ctx.lineWidth=2;ctx.setLineDash([10,7]);ctx.strokeRect(Math.max(1,x),y,Math.min(W-2,w),h);ctx.setLineDash([]);
+  ctx.font="600 12px system-ui,sans-serif";ctx.fillStyle="rgba(243,228,200,.95)";ctx.textAlign="center";ctx.fillText("Tela do computador",W/2,y+18);ctx.restore()}
 function drawStarfield(z){const X=cam.x+starOff.x,Y=cam.y+starOff.y;
   drawNebAll(z);const kS=W+"x"+H+dpr.toFixed(2)+"s"+SPV;lcDraw("stN",lzf(z,.3),X,Y,kS,lcBusy(),stN);drawStarsL(z,.3,7019,1,1,1);
   if(core)lcDraw("sky",z,X,Y,W+"x"+H+"c"+dpr.toFixed(2),lcBusy(),skyLayers);
@@ -1392,6 +1404,8 @@ function drawPlume(x,y,a,L,Wd,c,al=1){ctx.save();ctx.globalCompositeOperation="l
   blob(L*.16,L*.2,Wd*.48,`rgba(255,255,255,${al})`,`rgba(${lt},0)`);
   blob(0,Wd*1.3,Wd*1.3,`rgba(255,255,255,${.7*al})`,`rgba(${cc},0)`);
   ctx.restore()}
+/* fogo dos motores e rastro: guardados e desenhados logo DEPOIS da nave, por cima dela */
+let flQ=null;function flushFl(){if(!flQ)return;const q=flQ;flQ=null;for(const f of q){try{f()}catch(e){}}}
 function drawFlame(it,z,sx,sy){if(hidden(it)&&!it._a)return;if(!cruise||!(cruise.cv?cruise.cv.has(it):cruise.it===it))return;const now=performance.now(),k=Math.min(1,cruise.v/170),ig=Math.max(0,1-(now-cruise.ig)/600),
     st=stopF(),S=Math.max(it.w,it.h)*z;if(st<.02)return;
   const list=it.thr&&it.thr.length?it.thr:[newThr(it)];
@@ -1626,7 +1640,7 @@ function mvOf(it,now){let m=MV.get(it);if(!m){m={x:it.x,y:it.y,t:now,s:0};MV.set
 function shipLife(it,z,w,h,now){const m=mvOf(it,now),S=sz(it),rel=m.s/S,r={ox:0,oy:0,sp:0,sc:1};
   if(fOn("viv")){const k=Math.max(0,1-rel*2.5);if(k>0){const TT=LV_T(),hh=hashU(it.u),L=Math.max(w,h);
     const f1=TT*(.33+hh*.2)+hh*50,f2=TT*(.27+hh*.18)+hh*90;r.ox=(Math.sin(f1)+.35*Math.sin(f1*2.3+1))*L*.017*k;r.oy=(Math.cos(f2)+.35*Math.sin(f2*1.9+2))*L*.017*k;r.sp=(Math.sin(TT*(.2+hh*.12)+hh*30)+.4*Math.sin(TT*(.53+hh*.2)+hh*11))*.02*k;vivOn=true}
-    trailDraw(it,z,m,now)}
+    (flQ||(flQ=[])).push(()=>trailDraw(it,z,m,now))}
   return r}
 function trailDraw(it,z,m,now){let tr=TRL.get(it);if(!tr){tr=[];TRL.set(it,tr)}const S=sz(it),moving=m.s>S*.35&&!hyp;
   const T=(it.thr&&it.thr[0])||newThr(it),mz=muzzle(it,T);
@@ -1759,7 +1773,9 @@ function drawSpeed(z,now){if(!cruise||!fOn("viv")||hyp)return false;const hd=cru
   const dt=Math.min(.05,(now-(drawSpeed.l||now))/1000);drawSpeed.l=now;const c=Math.cos(hd),sn=Math.sin(hd),vx=-c,vy=-sn,D=Math.hypot(W,H),S=spdSprite(),R=Math.min(W,H)*.22;
   ctx.save();ctx.globalCompositeOperation="lighter";
   for(const p of SPD){const d=p.d*p.d,sp=(.25+d*1.6)*k;p.x+=vx*sp*dt*D/W;p.y+=vy*sp*dt*D/H;p.a=Math.min(1,p.a+dt*2.5);
-    if(p.x<-.15||p.x>1.15||p.y<-.15||p.y>1.15){p.x=Math.random();p.y=Math.random();p.a=0;p.d=Math.random();if(Math.abs(vx)>Math.abs(vy))p.x=vx<0?1.1:-.1;else p.y=vy<0?1.1:-.1}
+    if(p.x<-.15||p.x>1.15||p.y<-.15||p.y>1.15){/* renasce num ponto qualquer da tela, "puxado para trás" até a borda de entrada: cobre a tela inteira, não só metade */
+      const x0=Math.random(),y0=Math.random(),ax=Math.abs(vx)>1e-4?(vx<0?(1.1-x0)/-vx:(x0+.1)/vx):1e9,ay=Math.abs(vy)>1e-4?(vy<0?(1.1-y0)/-vy:(y0+.1)/vy):1e9,t=Math.min(ax,ay);
+      p.x=x0-vx*t;p.y=y0-vy*t;p.a=0;p.d=Math.random()}
     const x=p.x*W,y=p.y*H,L=(26+150*d)*(.5+.5*k),th=1.2+2.6*d,dc=Math.hypot(x-W/2,y-H/2),cen=Math.min(1,Math.max(0,(dc-R*.6)/R));
     const al=(.12+.55*d)*k*p.a*cen*(.85+.15*Math.sin(now/90+p.ph));if(al<.01)continue;
     ctx.globalAlpha=al;ctx.setTransform(c*dpr,sn*dpr,-sn*dpr,c*dpr,x*dpr,y*dpr);ctx.drawImage(S,0,-th*2,L,th*4)}
@@ -1999,16 +2015,23 @@ async function musBuiltin(id){if(musBuf[id])return musBuf[id];const sr=22050,dur
   for(let i=0;i<N;i++){v.setInt16(44+i*4,Math.max(-1,Math.min(1,L[i]))*32767,true);v.setInt16(46+i*4,Math.max(-1,Math.min(1,R[i]))*32767,true)}
   return musBuf[id]=URL.createObjectURL(new Blob([ab],{type:"audio/wav"}))}
 async function musURL(id){if(!id)return "";if(id.startsWith("in:"))return await musBuiltin(id);return await blobURL(id)}
-function musElOf(){if(!musEl){musEl=new Audio();musEl.loop=true;musEl.preload="auto";musEl.setAttribute("playsinline","")}return musEl}
+/* troca de música com transição: a nova entra subindo enquanto a antiga vai sumindo, as duas juntas por alguns segundos (sem corte) */
+const MUS_X=5000;
+function musNewEl(){const a=new Audio();a.loop=true;a.preload="auto";a.setAttribute("playsinline","");return a}
+function musElOf(){if(!musEl)musEl=musNewEl();return musEl}
+function musFade(el,to,ms,done){clearInterval(el._ft);const from=el.volume,st0=performance.now();el._ft=setInterval(()=>{const k=Math.min(1,(performance.now()-st0)/ms),e=k*k*(3-2*k);
+  try{el.volume=Math.max(0,Math.min(1,from+(to-from)*e))}catch(x){}if(k>=1){clearInterval(el._ft);done&&done()}},40)}
 async function musApply(st){/* st: [id,t0,vol,sfx] */const id=st?st[0]:"",vol=st?st[2]:musVol;if(st&&st[3]!=null)setSfx(st[3]);
-  const el=musElOf(),target=Math.max(0,Math.min(1,vol))*(SPECT&&spMuted?0:1);
-  if(id!==musCur){musCur=id;clearInterval(musFadeT);
-    const fadeTo=(to,ms,done)=>{const from=el.volume,st0=performance.now();clearInterval(musFadeT);musFadeT=setInterval(()=>{const k=Math.min(1,(performance.now()-st0)/ms);el.volume=from+(to-from)*k;if(k>=1){clearInterval(musFadeT);done&&done()}},50)};
-    const start=async()=>{if(!id){try{el.pause()}catch(e){}return}const u=await musURL(id);if(musCur!==id||!u)return;el.src=u;el.volume=0;
-      try{await new Promise(r=>{el.onloadedmetadata=r;setTimeout(r,2500)});if(el.duration&&st&&st[1])el.currentTime=((Date.now()-st[1])/1000)%el.duration}catch(e){}
-      el.play().then(()=>fadeTo(target,1800)).catch(()=>{const go=()=>{el.play().then(()=>fadeTo(target,1500)).catch(()=>{});removeEventListener("pointerdown",go,true)};addEventListener("pointerdown",go,true)})};
-    if(!el.paused&&el.src)fadeTo(0,900,start);else start()}
-  else if(el&&!el.paused){clearInterval(musFadeT);el.volume=target}}
+  const target=Math.max(0,Math.min(1,vol))*(SPECT&&spMuted?0:1);
+  if(id!==musCur){musCur=id;
+    const old=musEl&&!musEl.paused&&musEl.src?musEl:null;
+    if(old){musEl=musNewEl();musFade(old,0,id?MUS_X:2500,()=>{try{old.pause();old.removeAttribute("src");old.load()}catch(e){}})}
+    if(!id)return;
+    const el=musElOf(),u=await musURL(id);if(musCur!==id||!u||el!==musEl)return;el.src=u;el.volume=0;
+    try{await new Promise(r=>{el.onloadedmetadata=r;setTimeout(r,2500)});if(el.duration&&st&&st[1])el.currentTime=((Date.now()-st[1])/1000)%el.duration}catch(e){}
+    if(musCur!==id||el!==musEl)return;
+    const inMs=old?MUS_X:2200;el.play().then(()=>musFade(el,target,inMs)).catch(()=>{const go=()=>{el.play().then(()=>musFade(el,target,inMs)).catch(()=>{});removeEventListener("pointerdown",go,true)};addEventListener("pointerdown",go,true)})}
+  else if(musEl&&!musEl.paused){clearInterval(musEl._ft);musEl.volume=target}}
 function musState(){return[mus.on?mus.id:"",mus.t0,Math.round(musVol*100)/100,Math.round(sfxVol*100)/100]}
 async function musDel(t){if(!await ask(`Apagar a música "${t.n}"?`,"Apagar"))return;musList=musList.filter(m=>m.id!==t.id);if(mus.id===t.id){mus.on=0;musApply(null)}
   const l=allLib.find(x=>x.id===t.id);if(l){try{await removeAsset(l)}catch(e){}lib=lib.filter(x=>x.id!==l.id);allLib=allLib.filter(x=>x.id!==l.id)}renderSndP();save();toast("Música apagada",1000)}
@@ -2021,7 +2044,7 @@ function renderSndP(){$("#sfxR").value=Math.round(sfxVol*100);$("#musR").value=M
 $("#sndB").onclick=e=>{e.stopPropagation();renderSndP();$("#sndP").classList.toggle("on");$("#waitP").classList.remove("on")};
 $("#sndClose").onclick=()=>$("#sndP").classList.remove("on");
 $("#sfxR").oninput=e=>{setSfx(e.target.value/100);clearTimeout(renderSndP.t);renderSndP.t=setTimeout(save,600)};
-$("#musR").oninput=e=>{musVol=e.target.value/100;if(musEl&&!musEl.paused){clearInterval(musFadeT);musEl.volume=musVol}clearTimeout(renderSndP.t);renderSndP.t=setTimeout(save,600)};
+$("#musR").oninput=e=>{musVol=e.target.value/100;if(musEl&&!musEl.paused){clearInterval(musEl._ft);musEl.volume=musVol}clearTimeout(renderSndP.t);renderSndP.t=setTimeout(save,600)};
 $("#musAdd").onclick=()=>$("#musF").click();
 $("#musF").onchange=async e=>{const fs=[...e.target.files].filter(f=>f.type.startsWith("audio")||/\.(mp3|ogg|wav|m4a|aac)$/i.test(f.name));e.target.value="";let n=0;
   for(const f of fs){n++;if(f.size>25e6){toast(f.name+" é grande demais (máx. 25 MB)",2600);continue}toast(`Enviando música ${n}/${fs.length}…`,0);
@@ -2459,11 +2482,11 @@ function setTurb(on){turb=on;const b=$("#turB");b.setAttribute("aria-pressed",on
   if(on)shake(400,4);dirty=true}
 let lastTurb=0;$("#turB").onclick=e=>{e.stopPropagation();const n=performance.now();if(n-lastTurb<400)return;lastTurb=n;setTurb(!turb);toast(turb?"Turbulência ligada":"Turbulência desligada",1000);save()};
 /* ---------- recursos da sessão (aba Cena) ---------- */
-const FEATS=[["live","Espaço vivo","✦"],["bat","Modo batalha","⚔"],["tur","Turbulência","≋"],["fire","Botão de tiro","⊕"],["hyp","Hiperespaço","✧"],["nav","Navegação lenta","➤"],["inr","Interiores","▯"],["trc","Raio trator","⟟"],["viv","Naves vivas (balanço, chama e rastro)","≈"],["apl","Piloto automático e pilotar","⌖"],["inl","Interior vivo (poeira, luz, faíscas)","☄"],["pla","Superfície dos planetas","◐"],["shd","Escudos","◯"],["grp","Grupos 1·2·3","③"],["pin","Pontos de destino","◎"],["bld","Ferramentas de construção (lápis)","✎"],["go","Lista “ir para” (segure o botão Espaço)","➹"],["not","Notas do mestre nos lugares","✍"],["wx","Clima nos planetas","☁"],["cine","Ultra Cinema (cor, brilho, faixas) — vale para todos","◑"],["nsh","Sombra das naves — vale para todos","◐"]];
+const FEATS=[["live","Espaço vivo","✦"],["bat","Modo batalha","⚔"],["tur","Turbulência","≋"],["fire","Botão de tiro","⊕"],["hyp","Hiperespaço","✧"],["nav","Navegação lenta","➤"],["inr","Interiores","▯"],["trc","Raio trator","⟟"],["viv","Naves vivas (balanço, chama e rastro)","≈"],["apl","Piloto automático e pilotar","⌖"],["inl","Interior vivo (poeira, luz, faíscas)","☄"],["pla","Superfície dos planetas","◐"],["shd","Escudos","◯"],["grp","Grupos 1·2·3","③"],["pin","Pontos de destino","◎"],["bld","Ferramentas de construção (lápis)","✎"],["go","Lista “ir para” (segure o botão Espaço)","➹"],["not","Notas do mestre nos lugares","✍"],["wx","Clima nos planetas","☁"],["cine","Ultra Cinema (cor, brilho, faixas) — vale para todos","◑"],["nsh","Sombra das naves — vale para todos","◐"],["pcf","Moldura do computador (só você vê o que aparece na tela deitada)","▭"]];
 let feats={};try{feats=JSON.parse(localStorage.getItem("holomesa-acc")||"{}")}catch(e){}
 function renderAcc(){const L=$("#accL");if(!L)return;L.textContent="";for(const [k,t,ic] of FEATS){const b=document.createElement("button");b.setAttribute("aria-pressed",fOn(k));b.innerHTML=`<b>${ic}</b>`;b.append(t);b.onclick=()=>{feats[k]=!fOn(k);try{localStorage.setItem("holomesa-acc",JSON.stringify(feats))}catch(e){}renderAcc();applyFeats()};L.append(b)}}
 setTimeout(()=>{renderAcc();applyFeats()},0);
-const fOn=k=>k==="bld"?feats[k]===true:feats[k]!==false;
+const fOn=k=>k==="bld"||k==="pcf"?feats[k]===true:feats[k]!==false;
 function applyFeats(){for(const [k] of FEATS)document.body.classList.toggle("f-no"+k,!fOn(k));if(typeof renderPoi==="function")renderPoi();
   if(!fOn("bat")&&battle)setWar(false);if(!fOn("tur")&&turb)setTurb(false);if(!fOn("nav")&&cruise)stopCruise();if(!fOn("inr")&&world==="in")exitInterior();if(!fOn("pla")&&world==="pl")ascendPlanet();if(!fOn("bld")&&typeof drawMode!=="undefined"){drawMode=null;const p=$("#bP");if(p)p.classList.remove("on")}dirty=true}
 /* ---------- dock de ações ---------- */
@@ -2827,42 +2850,43 @@ function sfxNz(c,out,t0,dur,pts,filt,seed){const s=c.createBufferSource(),g=c.cr
 function sfxClunk(c,out,t,v){sfxNz(c,out,t,.06,[[0,0],[.002,.9*v],[.05,.001,"e"]],["bandpass",1100,0,1.6],t*1000+5);
   sfxNz(c,out,t+.012,.04,[[0,0],[.002,.5*v],[.035,.001,"e"]],["highpass",3000],t*1000+9);
   sfxOsc(c,out,"sine",95,42,t,.22,[[0,0],[.004,.9*v],[.22,.001,"e"]])}
+/* sons realistas: só ruído filtrado, relés, zumbido elétrico e máquinas (nada de "plim" de sininho) */
+function sfxHum(c,out,t0,dur,f0,f1,pts,lp){/* zumbido elétrico: fundamental + harmônicos ásperos, filtrado */
+  for(const [m,a] of [[1,1],[2,.55],[3,.3],[5,.12]])sfxOsc(c,out,"sawtooth",f0*m,f1*m,t0,dur,pts.map(([t,v,k])=>[t,v*a*.5,k]),["lowpass",lp||900,0,.7])}
+function sfxCrackle(c,out,t0,dur,n,v,seed){const r=sfxRand(seed||3);for(let k=0;k<n;k++){const t=t0+r()*dur,d=.004+r()*.012;sfxNz(c,out,t,d,[[0,0],[.0008,v*(.4+r()*.6)],[d,.001,"e"]],["highpass",2500+r()*3000],seed*31+k)}}
 const SFX3_DEF={
-  off(){const{c,bus}=sfxRig(2.3,.4,1.6);sfxClunk(c,bus,0,1);
-    sfxOsc(c,bus,"sawtooth",780,48,.03,1.9,[[0,0],[.04,.16],[1.3,.08],[1.9,.001,"e"]],["lowpass",3600,220,1]);
-    sfxOsc(c,bus,"sine",1170,70,.03,1.7,[[0,0],[.04,.12],[1.7,.001,"e"]]);
-    sfxOsc(c,bus,"sawtooth",50,34,0,1.3,[[0,.0],[.05,.22],[1.3,.001,"e"]],["lowpass",180,90,.8]);
-    sfxOsc(c,bus,"sine",46,30,1.55,.5,[[0,0],[.01,.7],[.5,.001,"e"]]);
-    sfxNz(c,bus,1.55,.25,[[0,0],[.005,.25],[.25,.001,"e"]],["lowpass",600]);return c},
-  on(){const{c,bus}=sfxRig(2.2,.38,1.5);sfxClunk(c,bus,0,1);
-    sfxOsc(c,bus,"sawtooth",50,520,.05,1.25,[[0,0],[.2,.06],[1.0,.13],[1.25,.07]],["lowpass",240,3200,1]);
-    sfxOsc(c,bus,"sine",75,780,.05,1.25,[[0,0],[.3,.05],[1.1,.1],[1.6,.001,"e"]]);
-    /* lâmpadas piscando antes de firmar */
-    const r=sfxRand(42);let t=.45;for(let k=0;k<5;k++){const d=.035+r()*.06;sfxOsc(c,bus,"square",100,100,t,d,[[0,0],[.003,.09],[d,.001,"e"]],["bandpass",2200,0,3]);sfxNz(c,bus,t,.02,[[0,0],[.001,.35],[.02,.001,"e"]],["highpass",4000],900+k);t+=d+.04+r()*.09}
-    sfxOsc(c,bus,"sawtooth",60,60,1.1,1.0,[[0,0],[.08,.09],[.6,.05],[1.0,.001,"e"]],["lowpass",320]);
-    sfxOsc(c,bus,"sine",120,120,1.1,1.0,[[0,0],[.08,.05],[1.0,.001,"e"]]);return c},
-  fogIn(){const{c,bus}=sfxRig(2.8,.55,2.2);
-    sfxNz(c,bus,0,2.8,[[0,0],[.7,.55],[1.6,.4],[2.8,.001,"e"]],["bandpass",2400,330,.9],31);
-    sfxNz(c,bus,.1,2.6,[[0,0],[.9,.3],[2.6,.001,"e"]],["lowpass",500,180,.7],37);
-    sfxOsc(c,bus,"sine",49,45,0,2.8,[[0,0],[.9,.32],[1.8,.22],[2.8,.001,"e"]]);
-    sfxOsc(c,bus,"sine",49.7,45.6,0,2.8,[[0,0],[.9,.28],[2.8,.001,"e"]]);
-    sfxOsc(c,bus,"triangle",98,90,.2,2.4,[[0,0],[1,.06],[2.4,.001,"e"]]);return c},
-  fogOut(){const{c,bus}=sfxRig(1.9,.6,2.0);
-    sfxNz(c,bus,0,1.4,[[0,0],[.45,.5],[1.4,.001,"e"]],["bandpass",320,3400,1.1],53);
-    const P=[880,1318,1760,2637,3520],r=sfxRand(9);P.forEach((f,i)=>{const t=.22+i*.07;sfxOsc(c,bus,"sine",f*(1+(r()-.5)*.006),f,t,1.1,[[0,0],[.01,.06/(1+i*.4)],[1.1,.001,"e"]])});
-    sfxOsc(c,bus,"sine",220,330,.05,.9,[[0,0],[.3,.08],[.9,.001,"e"]]);return c},
-  engOff(){const{c,bus}=sfxRig(2.6,.3,1.4);
-    sfxOsc(c,bus,"sawtooth",210,38,0,2.4,[[0,.0],[.05,.2],[1.6,.1],[2.4,.001,"e"]],["lowpass",1900,160,1.2]);
-    sfxOsc(c,bus,"sine",420,70,0,2.2,[[0,0],[.05,.12],[2.2,.001,"e"]]);
-    sfxNz(c,bus,0,2.0,[[0,.0],[.05,.22],[2.0,.001,"e"]],["lowpass",2600,220,.7],77);
-    sfxNz(c,bus,1.9,.18,[[0,0],[.004,.18],[.18,.001,"e"]],["bandpass",900,0,1.5],81);return c},
-  safe(){const{c,bus}=sfxRig(.7,.22,.8);sfxNz(c,bus,0,.02,[[0,0],[.001,.6],[.02,.001,"e"]],["highpass",2500],5);sfxNz(c,bus,.07,.02,[[0,0],[.001,.6],[.02,.001,"e"]],["highpass",2500],6);
-    sfxOsc(c,bus,"sine",880,880,.12,.11,[[0,0],[.005,.22],[.11,.001,"e"]]);sfxOsc(c,bus,"sine",587,587,.25,.18,[[0,0],[.005,.22],[.18,.001,"e"]]);
-    sfxOsc(c,bus,"sawtooth",900,120,.12,.35,[[0,0],[.01,.05],[.35,.001,"e"]],["lowpass",1500]);return c},
-  arm(){const{c,bus}=sfxRig(.8,.22,.8);sfxNz(c,bus,0,.02,[[0,0],[.001,.6],[.02,.001,"e"]],["highpass",2500],5);sfxNz(c,bus,.06,.03,[[0,0],[.001,.7],[.03,.001,"e"]],["bandpass",1500,0,2],8);
-    sfxOsc(c,bus,"sawtooth",220,1400,.08,.3,[[0,0],[.02,.07],[.3,.001,"e"]],["lowpass",3000]);
-    sfxOsc(c,bus,"sine",660,660,.15,.09,[[0,0],[.005,.2],[.09,.001,"e"]]);sfxOsc(c,bus,"sine",990,990,.27,.16,[[0,0],[.005,.22],[.16,.001,"e"]]);return c},
-  chime(){const{c,bus}=sfxRig(2.2,.6,2.0);[523.25,659.25,783.99,1046.5].forEach((f,i)=>{const t=i*.11;sfxOsc(c,bus,"sine",f,f,t,1.9,[[0,0],[.01,.12],[1.9,.001,"e"]]);sfxOsc(c,bus,"sine",f*2.01,f*2.01,t,.8,[[0,0],[.005,.03],[.8,.001,"e"]])});return c}};
+  off(){const{c,bus}=sfxRig(2.4,.32,1.4);sfxClunk(c,bus,0,1);sfxCrackle(c,bus,.01,.12,7,.5,13);
+    sfxHum(c,bus,0,.9,118,92,[[0,0],[.02,.22],[.9,.001,"e"]],700);                          /* luz cai: o zumbido desce e some */
+    sfxNz(c,bus,.02,2.0,[[0,0],[.06,.32],[1.2,.12],[2.0,.001,"e"]],["bandpass",900,140,2.2],41); /* ventilação/turbina desacelerando */
+    sfxNz(c,bus,.02,1.6,[[0,0],[.05,.18],[1.6,.001,"e"]],["lowpass",260,90,.8],43);
+    sfxNz(c,bus,1.75,.08,[[0,0],[.002,.35],[.08,.001,"e"]],["bandpass",1800,0,4],47);         /* estalo do metal esfriando */
+    return c},
+  on(){const{c,bus}=sfxRig(2.2,.32,1.4);sfxClunk(c,bus,0,1);
+    const r=sfxRand(42);let t=.18;for(let k=0;k<5;k++){const d=.04+r()*.07;sfxCrackle(c,bus,t,.01,2,.6,60+k);sfxHum(c,bus,t,d,120,120,[[0,0],[.004,.16],[d,.001,"e"]],1800);t+=d+.05+r()*.1} /* lâmpadas piscando */
+    sfxHum(c,bus,t,1.4,100,120,[[0,0],[.12,.2],[.8,.1],[1.4,.001,"e"]],800);                    /* firma e fica o zumbido */
+    sfxNz(c,bus,.05,1.8,[[0,0],[.5,.16],[1.1,.2],[1.8,.001,"e"]],["bandpass",150,850,2.2],71);  /* ventilação acelerando */
+    return c},
+  fogIn(){const{c,bus}=sfxRig(2.6,.5,2.0);                                                    /* névoa cobrindo: sopro grave que se fecha */
+    sfxNz(c,bus,0,2.5,[[0,0],[.8,.42],[1.6,.28],[2.5,.001,"e"]],["bandpass",1500,260,.8],31);
+    sfxNz(c,bus,.1,2.4,[[0,0],[1,.36],[2.4,.001,"e"]],["lowpass",420,120,.7],37);
+    sfxNz(c,bus,0,2.5,[[0,0],[1.2,.14],[2.5,.001,"e"]],["highpass",3800,1500,.5],39);return c},
+  fogOut(){const{c,bus}=sfxRig(2.0,.5,1.8);                                                   /* névoa se abrindo: sopro de ar que se dispersa */
+    sfxNz(c,bus,0,1.7,[[0,0],[.35,.45],[1.7,.001,"e"]],["bandpass",280,2200,.9],53);
+    sfxNz(c,bus,0,1.4,[[0,0],[.25,.3],[1.4,.001,"e"]],["lowpass",300,700,.7],55);
+    sfxNz(c,bus,.15,1.6,[[0,0],[.5,.12],[1.6,.001,"e"]],["highpass",2500,5000,.5],57);return c},
+  engOff(){const{c,bus}=sfxRig(2.6,.28,1.3);                                                   /* motor desligando: turbina desacelera, chiado e estalo */
+    sfxNz(c,bus,0,2.3,[[0,0],[.05,.38],[1.4,.18],[2.3,.001,"e"]],["bandpass",1600,160,3],77);
+    sfxNz(c,bus,0,2.0,[[0,0],[.05,.3],[2.0,.001,"e"]],["lowpass",700,90,.8],79);
+    sfxHum(c,bus,0,1.6,70,38,[[0,0],[.05,.16],[1.6,.001,"e"]],400);
+    sfxNz(c,bus,2.0,.12,[[0,0],[.003,.25],[.12,.001,"e"]],["bandpass",1200,0,4],81);return c},
+  safe(){const{c,bus}=sfxRig(.8,.2,.7);                                                       /* travas das armas: dois estalos metálicos e um servo */
+    sfxClunk(c,bus,0,.55);sfxClunk(c,bus,.12,.4);sfxNz(c,bus,.02,.3,[[0,0],[.03,.14],[.3,.001,"e"]],["bandpass",900,500,4],5);return c},
+  arm(){const{c,bus}=sfxRig(1.0,.2,.7);                                                       /* armas prontas: trava, servo e carga elétrica subindo */
+    sfxClunk(c,bus,0,.6);sfxNz(c,bus,.03,.25,[[0,0],[.03,.14],[.25,.001,"e"]],["bandpass",500,1000,4],8);
+    sfxNz(c,bus,.12,.6,[[0,0],[.45,.22],[.6,.001,"e"]],["bandpass",700,3200,7],9);sfxHum(c,bus,.12,.6,90,120,[[0,0],[.4,.12],[.6,.001,"e"]],1200);return c},
+  chime(){const{c,bus}=sfxRig(2.4,.5,2.0);                                                    /* tela de espera: um sopro grave e distante, como uma porta pesada */
+    sfxNz(c,bus,0,2.2,[[0,0],[.6,.4],[2.2,.001,"e"]],["lowpass",300,120,.7],91);sfxOsc(c,bus,"sine",48,42,0,2.0,[[0,0],[.5,.35],[2.0,.001,"e"]]);
+    sfxNz(c,bus,.05,1.8,[[0,0],[.6,.14],[1.8,.001,"e"]],["bandpass",700,300,1],93);return c}};
 async function sfxBuild(k){if(SFX3.buf[k]||!SFX3_DEF[k])return SFX3.buf[k];try{const c=SFX3_DEF[k]();const b=await c.startRendering();
   let pk=0;for(let ch=0;ch<b.numberOfChannels;ch++){const d=b.getChannelData(ch);for(let i=0;i<d.length;i++){const a=Math.abs(d[i]);if(a>pk)pk=a}}
   let end=0;{const d=b.getChannelData(0);for(let i=d.length-1;i>0;i--)if(Math.abs(d[i])>pk*.002){end=i;break}}
