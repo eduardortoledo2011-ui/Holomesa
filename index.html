@@ -70,7 +70,7 @@ body.f-nonot #tpNt{display:none}body.f-nowx #wxB{display:none!important}
 .perf p{margin:6px 2px 0;font-size:14px;font-style:italic;opacity:.75}
 </style>
 <section id="home" aria-label="Projetos">
-  <p class="ver">Versão 4.7 · edição Galáxia</p>
+  <p class="ver">Versão 4.8 · edição Galáxia</p>
   <h1>Holomesa</h1>
   <p class="sub">Escolha um projeto ou comece um novo.</p>
   <div id="plist"></div>
@@ -248,7 +248,7 @@ body.imm #fogP{bottom:calc(env(safe-area-inset-bottom) + 12px)}#fogP.on{display:
 #fogP.draw{width:max-content;gap:6px 6px}#fogP.draw button{min-height:34px;padding:0 12px}
 #fogP.draw button{text-align:center}#fogP p{margin:0 4px;font-style:italic;color:#dfe6f3}#fogN{font-size:12px;color:#aab4c6;margin:0 4px 2px}
 #fogP button{min-height:38px;padding:0 13px;border-radius:19px;color:#eef3ff;box-shadow:inset 0 0 0 1px rgba(180,190,210,.5);font-size:14px;text-align:left}#fogP button[aria-pressed=true]{background:rgba(70,90,130,.7)}
-#sndB,#cleanB,#waitB{height:34px;width:38px;border-radius:17px;border:1px solid rgba(201,162,74,.55);background:rgba(8,14,30,.8);display:grid;place-items:center}#sndB svg,#cleanB svg,#waitB svg{width:18px;height:18px;stroke:#eae3d2;fill:none;stroke-width:1.7;stroke-linecap:round}
+#sndB,#cleanB,#waitB,#pcfB{height:34px;width:38px;border-radius:17px;border:1px solid rgba(201,162,74,.55);background:rgba(8,14,30,.8);display:grid;place-items:center}#sndB svg,#cleanB svg,#waitB svg,#pcfB svg{width:18px;height:18px;stroke:#eae3d2;fill:none;stroke-width:1.7;stroke-linecap:round}
 #sndP,#cleanP{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 104px);width:min(300px,calc(100vw - 20px));max-height:calc(100vh - 140px);overflow:auto;display:none;flex-direction:column;gap:8px;padding:12px;border-radius:16px;background:rgba(8,14,30,.94);border:1px solid rgba(201,162,74,.5);z-index:70;box-shadow:0 8px 30px rgba(0,0,0,.6)}
 #sndP.on,#cleanP.on{display:flex}#sndP .wt,#cleanP .wt{margin:0;font:italic 16px "IM Fell English",Georgia,serif;color:#f0e2bf}
 #sndP button,#cleanP button{min-height:40px;border-radius:20px;color:#fff3d6;box-shadow:inset 0 0 0 1px rgba(201,162,74,.6);font-size:15px;padding:0 14px;text-align:left}
@@ -524,7 +524,7 @@ body.spect #spFS{display:grid;place-items:center}#spFS.on{opacity:.18}
 </style>
 <button id="cfB" aria-label="Cessar fogo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg><b>Tiros</b></button>
 <button id="xAll" aria-label="Cancelar tudo"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-<div id="liveBox" hidden><button id="liveB" aria-label="Transmissão ao vivo para os jogadores"><i></i><span id="liveN">Transmitir</span></button><button id="sndB" aria-label="Som e música dos jogadores"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button><button id="cleanB" aria-label="Limpeza da mesa"><svg viewBox="0 0 24 24"><path d="M19 3l-7.5 7.5"/><path d="M10 9.5l4.5 4.5-2 2c-1.5 1.5-4 2.5-7.5 2.5.5-3.5 1-6 2.5-7.5z"/><path d="M7.5 16.5l2-2M10 18l1.5-1.5"/></svg></button><button id="waitB" aria-label="Tela de espera dos jogadores"><svg viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9"/></svg></button><button id="liveR" aria-label="Recarregar a tela dos jogadores"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button><button id="opB" aria-label="Vídeos">🎬 Vídeos</button></div>
+<div id="liveBox" hidden><button id="liveB" aria-label="Transmissão ao vivo para os jogadores"><i></i><span id="liveN">Transmitir</span></button><button id="sndB" aria-label="Som e música dos jogadores"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button><button id="cleanB" aria-label="Limpeza da mesa"><svg viewBox="0 0 24 24"><path d="M19 3l-7.5 7.5"/><path d="M10 9.5l4.5 4.5-2 2c-1.5 1.5-4 2.5-7.5 2.5.5-3.5 1-6 2.5-7.5z"/><path d="M7.5 16.5l2-2M10 18l1.5-1.5"/></svg></button><button id="waitB" aria-label="Tela de espera dos jogadores"><svg viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9"/></svg></button><button id="pcfB" aria-label="Moldura do computador (só você vê)" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="1.5" stroke-dasharray="3 2"/></svg></button><button id="liveR" aria-label="Recarregar a tela dos jogadores"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button><button id="opB" aria-label="Vídeos">🎬 Vídeos</button></div>
 <div id="waitP" role="dialog" aria-label="Tela de espera"><p class="wt">Tela de espera</p><button id="waitOn">Mostrar tela de espera</button>
 <label class="wl">Frase<input id="waitMsg" maxlength="140"></label><div id="waitL"></div><div class="wr"><button id="waitAdd">+ Imagens</button><button id="waitClose">Fechar</button></div><input id="waitF" type="file" accept="image/*" multiple hidden></div>
 <div id="sndP" role="dialog" aria-label="Som e música"><p class="wt">Som dos jogadores</p>
@@ -1963,6 +1963,9 @@ function renderWaitP(){$("#waitOn").textContent=wait.on?"Voltar para a mesa":"Mo
     const x=document.createElement("button");x.textContent="✕";x.setAttribute("aria-label","Tirar imagem");x.onclick=()=>{wait.ims=wait.ims.filter(i=>i!==id);renderWaitP();save()};b.append(im,x);L.append(b);holdTrash(b,"imagem",()=>{wait.ims=wait.ims.filter(i=>i!==id);renderWaitP();save()})}
   $("#waitBan").classList.toggle("on",!!wait.on&&!SPECT)}
 function setWait(on){wait.on=on?1:0;setTimeout(waitEmit,0);if(on)$("#waitP").classList.remove("on");renderWaitP();if(!SPECT)toast(on?"Jogadores na tela de espera":"Jogadores de volta à mesa",1400)}
+/* botão PC: liga/desliga a moldura do computador direto na mesa (só o mestre vê; não atrapalha mexer em nada) */
+function syncPcf(){const b=$("#pcfB");if(b)b.setAttribute("aria-pressed",fOn("pcf"))}
+$("#pcfB").onclick=e=>{e.stopPropagation();feats.pcf=!fOn("pcf");try{localStorage.setItem("holomesa-acc",JSON.stringify(feats))}catch(x){}try{renderAcc()}catch(x){}syncPcf();dirty=true;toast(fOn("pcf")?"Moldura do computador ligada (só você vê)":"Moldura do computador desligada",1500)};setTimeout(syncPcf,0);
 $("#waitB").onclick=e=>{e.stopPropagation();renderWaitP();$("#waitP").classList.toggle("on")};
 $("#waitOn").onclick=()=>setWait(!wait.on);
 $("#waitBan").onclick=()=>setWait(0);
@@ -2487,7 +2490,7 @@ let feats={};try{feats=JSON.parse(localStorage.getItem("holomesa-acc")||"{}")}ca
 function renderAcc(){const L=$("#accL");if(!L)return;L.textContent="";for(const [k,t,ic] of FEATS){const b=document.createElement("button");b.setAttribute("aria-pressed",fOn(k));b.innerHTML=`<b>${ic}</b>`;b.append(t);b.onclick=()=>{feats[k]=!fOn(k);try{localStorage.setItem("holomesa-acc",JSON.stringify(feats))}catch(e){}renderAcc();applyFeats()};L.append(b)}}
 setTimeout(()=>{renderAcc();applyFeats()},0);
 const fOn=k=>k==="bld"||k==="pcf"?feats[k]===true:feats[k]!==false;
-function applyFeats(){for(const [k] of FEATS)document.body.classList.toggle("f-no"+k,!fOn(k));if(typeof renderPoi==="function")renderPoi();
+function applyFeats(){for(const [k] of FEATS)document.body.classList.toggle("f-no"+k,!fOn(k));if(typeof syncPcf==="function")syncPcf();if(typeof renderPoi==="function")renderPoi();
   if(!fOn("bat")&&battle)setWar(false);if(!fOn("tur")&&turb)setTurb(false);if(!fOn("nav")&&cruise)stopCruise();if(!fOn("inr")&&world==="in")exitInterior();if(!fOn("pla")&&world==="pl")ascendPlanet();if(!fOn("bld")&&typeof drawMode!=="undefined"){drawMode=null;const p=$("#bP");if(p)p.classList.remove("on")}dirty=true}
 /* ---------- dock de ações ---------- */
 function syncDock(){$("#dockB").classList.toggle("war",!!battle);$("#dockB").classList.toggle("nav",!!cruise||(world==="in"&&inMood.mv>0))}
@@ -3098,11 +3101,11 @@ body.spect #xAll{display:none!important}
 
 /* nomes curtos embaixo dos botões de cima, para não precisar adivinhar */
 #liveBox{top:calc(env(safe-area-inset-top) + 76px)!important;row-gap:20px!important;column-gap:10px!important}
-#grps,#fit,#pinB,#eye,#sndB,#cleanB,#waitB,#liveR{position:relative;overflow:visible!important}
-#grps::after,#fit::after,#pinB::after,#eye::after,#sndB::after,#cleanB::after,#waitB::after,#liveR::after{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:1px;font:8.5px system-ui,Roboto,sans-serif;letter-spacing:-.2px;color:#d8c9a3;white-space:nowrap;pointer-events:none;text-shadow:0 1px 3px #000;opacity:.9}
+#grps,#fit,#pinB,#eye,#sndB,#cleanB,#waitB,#pcfB,#liveR{position:relative;overflow:visible!important}
+#grps::after,#fit::after,#pinB::after,#eye::after,#sndB::after,#cleanB::after,#waitB::after,#pcfB::after,#liveR::after{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:1px;font:8.5px system-ui,Roboto,sans-serif;letter-spacing:-.2px;color:#d8c9a3;white-space:nowrap;pointer-events:none;text-shadow:0 1px 3px #000;opacity:.9}
 #grps::after{content:"Grupos"}#fit::after{content:"Tudo"}#pinB::after{content:"Pontos"}#eye::after{content:"Imersão"}
-#sndB::after{content:"Som"}#cleanB::after{content:"Limpar"}#waitB::after{content:"Espera"}#liveR::after{content:"Recarregar"}
-body.imm #grps::after,body.imm #fit::after,body.imm #pinB::after,body.imm #eye::after,body.imm #sndB::after,body.imm #cleanB::after,body.imm #waitB::after,body.imm #liveR::after{display:none}
+#sndB::after{content:"Som"}#cleanB::after{content:"Limpar"}#waitB::after{content:"Espera"}#pcfB::after{content:"PC"}#pcfB[aria-pressed=true]{background:rgba(217,178,103,.28);border-color:#d9b267}#liveR::after{content:"Recarregar"}
+body.imm #grps::after,body.imm #fit::after,body.imm #pinB::after,body.imm #eye::after,body.imm #sndB::after,body.imm #cleanB::after,body.imm #waitB::after,body.imm #pcfB::after,body.imm #liveR::after{display:none}
 #toast{top:calc(var(--topY,110px) + 4px)!important;white-space:normal!important;max-width:90vw;text-align:center;line-height:1.3}
 
 /* filtro de cinema: cor única por cima de tudo + vinheta + granulado leve */
