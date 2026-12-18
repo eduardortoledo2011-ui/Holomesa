@@ -87,7 +87,7 @@ body.imm #smkP{display:none!important}
 .perf p{margin:6px 2px 0;font-size:14px;font-style:italic;opacity:.75}
 </style>
 <section id="home" aria-label="Projetos">
-  <p class="ver">Versão 5.9 · edição Galáxia</p>
+  <p class="ver">Versão 5.9.1 · edição Galáxia</p>
   <h1>Holomesa</h1>
   <p class="sub">Escolha um projeto ou comece um novo.</p>
   <div id="plist"></div>
@@ -133,6 +133,19 @@ body.imm #eye{opacity:.3}
 body.imm #xfade{clip-path:none}
 body.imm #worldB{opacity:.5}
 </style>
+<script>
+/* 5.9.1: com a câmera girada, os toques no mapa são convertidos para a visão girada */
+(function(){const ids=new Set();
+  function inMap(t){return t&&t.closest&&(t.closest("#stage")||t.closest("#sel"))}
+  function fix(e){const S=window.__rotS;if(!S||!S.r)return;const pid=e.pointerId;let ok=false;
+    if(e.type==="pointerdown"){if(inMap(e.target)){ids.add(pid);ok=true}}
+    else if(pid!=null&&ids.has(pid)){ok=true;if(e.type==="pointerup"||e.type==="pointercancel")setTimeout(()=>ids.delete(pid),0)}
+    else if(pid==null&&inMap(e.target))ok=true;
+    if(!ok)return;const c=Math.cos(-S.r),s=Math.sin(-S.r),dx=e.clientX-S.RW/2,dy=e.clientY-S.RH/2,x=dx*c-dy*s+S.W/2,y=dx*s+dy*c+S.H/2;
+    for(const k of["clientX","pageX","x"])Object.defineProperty(e,k,{value:x,configurable:true});
+    for(const k of["clientY","pageY","y"])Object.defineProperty(e,k,{value:y,configurable:true})}
+  for(const t of["pointerdown","pointermove","pointerup","pointercancel","click","dblclick","wheel","contextmenu"])addEventListener(t,fix,true)})();
+</script>
 <div id="stage"><canvas id="cv"></canvas><div id="grade2" aria-hidden="true"></div><div id="grade" aria-hidden="true"></div><div id="cbars" aria-hidden="true"><i></i><i></i></div></div><div id="vbox" aria-hidden="true"></div>
 <div id="sel"><span class="kn" id="kR"><i><svg viewBox="0 0 14 14"><path d="M11 7a4 4 0 1 1-1.2-2.9M10 1.5v3h-3"/></svg></i></span><span class="kn" id="kS"><i><svg viewBox="0 0 14 14"><path d="M3 3l8 8M11 6v5H6"/></svg></i></span></div>
 <div id="topl">
@@ -995,7 +1008,7 @@ function syncAll(){const used=new Set([...items,...(typeof spaceItems!=="undefin
   applySnd();applyCam()}
 function placeSel(){if(!sel||!items.includes(sel)){selB.className="";return}if(sel.kind==="pin"){sel.w=sel.h=30/cam.z}
   const z=cam.z*pfk(sel),sx=(sel.x-cam.x)*z+W/2,sy=(sel.y-cam.y)*z+H/2,w=sel.w*z+8,h=sel.h*z+8;
-  selB.style.width=w+"px";selB.style.height=h+"px";selB.style.transform=`translate(${sx-w/2}px,${sy-h/2}px) rotate(${sel.r}rad)`;
+  selB.style.width=w+"px";selB.style.height=h+"px";const [qx,qy]=rotOut(sx,sy);selB.style.transform=`translate(${qx-w/2}px,${qy-h/2}px) rotate(${sel.r+(cam.rot||0)}rad)`;
   selB.className="on"+(sel.lock||sel.kind==="pin"?" lock":"")+(kindOf(sel.kind)==="map"?" map":"")}
 let selQ=false;function selSoon(){if(selQ)return;selQ=true;requestAnimationFrame(()=>{selQ=false;placeSel();placeGun()})}
 let aS=1,aN=0,aSum=0,aLast=0,aGood=0,aBad=0,aHold=0,dC=8;function aQuiet(ms=1200){aHold=Math.max(aHold,performance.now()+ms);aLast=0}
@@ -2794,7 +2807,7 @@ $("#fit").onclick=()=>{if(core){cam.x=0;cam.y=0;cam.z=Math.min(W,H)/14000;applyC
   let a=1/0,b=1/0,c=-1/0,d=-1/0;for(const it of items){const r=Math.hypot(it.w,it.h)/2;a=Math.min(a,it.x-r);b=Math.min(b,it.y-r);c=Math.max(c,it.x+r);d=Math.max(d,it.y+r)}
   cam.x=(a+c)/2;cam.y=(b+d)/2;cam.z=Math.min(4,Math.min(W/(c-a),(H-220)/(d-b))*.9);applyCam();save()};
 $("#back").onclick=async()=>{await doSave();showHome()};
-function resize(){W=innerWidth;H=innerHeight;sizeCanvas();const t=$("#tray");document.documentElement.style.setProperty("--trayH",(t.classList.contains("min")?74:t.getBoundingClientRect().height)+"px");applyCam()}
+function resize(){W=innerWidth;H=innerHeight;if(cam.rot)rotLayout();else{RW=W;RH=H;sizeCanvas()}const t=$("#tray");document.documentElement.style.setProperty("--trayH",(t.classList.contains("min")?74:t.getBoundingClientRect().height)+"px");applyCam()}
 addEventListener("resize",resize);
 
 /* ---------- tray ---------- */
@@ -2977,7 +2990,7 @@ function liveState(){const now=performance.now();
   const I=[];for(const [u] of mv){const o=LV.get(u);if(o)I.push([u,...o])}
   if(now-sigT>2000||!sigC){sigC=sigOf(items);sigT=now}
   const off=items.filter(i=>i._off).slice(0,60).map(i=>i.u);
-  return {gm:1,p:pid,w:world,c:[Math.round(cam.x*10)/10,Math.round(cam.y*10)/10,Math.round(cam.z*1e5)/1e5],m:Math.min(W,H),
+  return {gm:1,p:pid,w:world,c:[Math.round(cam.x*10)/10,Math.round(cam.y*10)/10,Math.round(cam.z*1e5)/1e5],m:Math.min(RW,RH),rt:Math.round((cam.rot||0)*1000)/1000,
     b:battle?1:0,t:turb?1:0,g:{...grpOn},h:hyp&&hyp.it?[hyp.it.u,Math.round((now-hyp.t0)/250)*250]:0,
     cr:cruise&&!cruise.stopping&&cruise.it?[cruise.it.u,cruise.v,[...(cruise.cv||[])].filter(x=>x&&x!==cruise.it).slice(0,30).map(x=>x.u)]:0,mo:inMood.mv||0,wx:plWx||0,rf:roofOn?1:0,pc:plCur||"",st:stars?1:0,co:core?1:0,vf:(fOn("cine")?1:0)|(fOn("nsh")?2:0),tb:tract?[tract.a,tract.b]:0,lo:lightsOff?1:0,fg:fogState(),sm:smkState(),ws:wait.on?[wait.msg,wait.ims.slice(0,10)]:0,mu:musState(),
     i:I,off,sig:sigC}}
@@ -3006,7 +3019,7 @@ async function spectLoad(p,show){if(spLoading)return;spLoading=true;spLoaded=fal
   try{await loadAll();const P=projects.find(x=>x.id===p);if(!P)throw new Error("sem projeto");
     hyp=null;cruise=null;await openProject(P);imm=true;document.body.classList.add("imm");setSel(null);spLoaded=true;spTgt=null;spOffK="";spSigT=0;
     const L=spGM&&spGM.presence&&spGM.presence.live;if(L&&L.p===p&&L.w!==world){if(L.w==="pl"&&L.pc)loadSurf(L.pc);ORIG.setWorld(L.w)}
-    if(L&&L.c&&L.w===world){const k=Math.min(W,H)/(L.m||Math.min(W,H));cam.x=L.c[0];cam.y=L.c[1];cam.z=L.c[2]*k;applyCam()}}
+    if(L&&L.c&&L.w===world){rotSet(L.rt||0);const k=Math.min(RW,RH)/(L.m||Math.min(RW,RH));cam.x=L.c[0];cam.y=L.c[1];cam.z=L.c[2]*k;applyCam()}}
   catch(e){spO("Não consegui abrir a mesa do Mestre. Peça para ele tocar em recarregar.",false)}
   spLoading=false;spUI()}
 function spUI(){if(!spTap){spO(spGM?"O Mestre está ao vivo.":"Esperando o Mestre começar a transmissão…",true);return}
@@ -3037,7 +3050,7 @@ function spApply(st){const now=performance.now();spLast=now;
   if(stale("c0",!st.cr&&!!cruise&&!cruise.stopping,1500))ORIG.stopCruise();
   if(cruise&&!cruise.stopping&&st.cr&&st.cr[2]){const want=new Set([cruise.it]);for(const u of st.cr[2]){const x=findU(u);if(x)want.add(x)}const cur=cruise.cv||new Set();let df=want.size!==cur.size;if(!df)for(const x of want)if(!cur.has(x)){df=true;break}if(df){cruise.cv=want;dirty=true}}
   if(stale("mo",(inMood.mv||0)!==(st.mo||0)&&world==="in",1500))ORIG.setMood(st.mo||0);
-  if(st.w===world&&st.c){const k=Math.min(W,H)/(st.m||Math.min(W,H));spTgt={x:st.c[0],y:st.c[1],z:st.c[2]*k}}
+  if(st.w===world&&st.c){rotSet(st.rt||0);const k=Math.min(RW,RH)/(st.m||Math.min(RW,RH));spTgt={x:st.c[0],y:st.c[1],z:st.c[2]*k}}
   if(st.w===world){
     for(const e of st.i||[]){const it=items.find(i=>i.u===e[0]);if(!it){if(!spSigT)spSigT=now;continue}
       const t=it._t;if(!t||t.x!==e[1]||t.y!==e[2]||t.r!==e[3]||t.w!==e[4]||t.h!==e[5]){if(Math.abs(it.x-e[1])+Math.abs(it.y-e[2])+Math.abs((it.r||0)-e[3])+Math.abs(it.w-e[4])>.01){it._t={x:e[1],y:e[2],r:e[3],w:e[4],h:e[5]};spMov.add(it)}}
@@ -3478,7 +3491,7 @@ liveState=function(){const st=_lvState();st.dp=[dcPerm.m,dcPerm.e];st.al=alertOn
 const _liveEv=liveEv;
 liveEv=function(f,a){if(pvt&&f!=="ws"&&(FLOWS[f]||f==="setWorld"||f==="goFloor"||pvt.w!==world||pvt.p!==pid))return;return _liveEv(f,a)};
 function pvOn(){if(pvt||!LIVE||!pid)return;let j="{}";try{j=JSON.stringify(_lvState())}catch(e){}
-  pvt={p:pid,w:world,c:[Math.round(cam.x*10)/10,Math.round(cam.y*10)/10,Math.round(cam.z*1e5)/1e5],m:Math.min(W,H),z:cam.z,j};syncPv()}
+  pvt={p:pid,w:world,c:[Math.round(cam.x*10)/10,Math.round(cam.y*10)/10,Math.round(cam.z*1e5)/1e5],m:Math.min(RW,RH),rt:Math.round((cam.rot||0)*1000)/1000,z:cam.z,j};syncPv()}
 function pvOff(back){if(!pvt)return;const P=pvt,same=P.p===pid&&P.w===world;
   if(back&&same){ORIG.camTo(P.c[0],P.c[1],P.z,450,()=>{if(pvt===P){pvt=null;syncPv()}});toast("De volta para onde os jogadores estão",1500);return}
   pvt=null;if(!same&&LIVE&&room){try{room.emit("ev",{f:"pvw",a:[world,world==="pl"?(plCur||""):""]}).catch(()=>{})}catch(e){}}
@@ -3760,6 +3773,33 @@ $("#stage").addEventListener("pointerup",e=>{const D=drDown;drDown=null;if(!D||e
   const m=D.m,k=doorAt(m,e.clientX,e.clientY);if(k<0){drTap={};return}const now=performance.now();
   if(drTap.u===m.u&&drTap.k===k&&now-drTap.t<500){drTap={};const open=!(m.dop||[]).includes(k);setDoor(m,k,open);toast(open?"Porta aberta":"Porta fechada",700);setTimeout(()=>{try{setSel(null)}catch(x){}},0);return}
   drTap={u:m.u,k,t:now}},{capture:true});
+
+
+/* ---------- 5.9.1: girar a câmera (o mapa fica parado, a visão gira) ---------- */
+let RW=innerWidth,RH=innerHeight;cam.rot=0;
+function rotLayout(){RW=innerWidth;RH=innerHeight;const r=cam.rot||0;
+  if(Math.abs(r)<1e-4){stage.style.cssText="";W=RW;H=RH}
+  else{const D=Math.ceil(Math.hypot(RW,RH))+2;W=H=D;
+    stage.style.cssText=`inset:auto;left:${(RW-D)/2}px;top:${(RH-D)/2}px;width:${D}px;height:${D}px;transform:rotate(${r}rad);transform-origin:50% 50%`}
+  window.__rotS={r,W,H,RW,RH};sizeCanvas();dirty=true;applyCam()}
+function rotSet(r,quiet){r=Math.atan2(Math.sin(r),Math.cos(r));if(Math.abs(r)<.004)r=0;if(Math.abs(r-(cam.rot||0))<.001)return;cam.rot=r;rotLayout();if(!quiet){const s=document.getElementById("rotR");if(s)s.value=Math.round(r*180/Math.PI)}}
+/* posição do canvas (já girado) para a tela de verdade */
+function rotOut(x,y){const r=cam.rot||0;if(!r)return[x,y];const c=Math.cos(r),s=Math.sin(r),dx=x-W/2,dy=y-H/2;return[RW/2+dx*c-dy*s,RH/2+dx*s+dy*c]}
+(function(){const b=document.createElement("button");b.className="ib";b.id="rotB";b.setAttribute("aria-label","Girar a câmera");
+  b.innerHTML='<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/><path d="M12 8v4l3 2"/></svg>';
+  const P=document.createElement("div");P.id="rotP";
+  P.innerHTML='<button id="rotL">−90°</button><input type="range" id="rotR" min="-180" max="180" step="1" value="0"><button id="rotRt">+90°</button><button id="rot0">Reto</button>';
+  const st=document.createElement("style");st.textContent='#rotP{position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 62px);z-index:60;display:none;align-items:center;gap:6px;padding:8px 10px;border-radius:16px;background:var(--glass,rgba(10,16,30,.85));border:1px solid rgba(201,162,74,.45);box-shadow:0 4px 18px rgba(0,0,0,.6)}#rotP.on{display:flex}#rotP input{flex:1;accent-color:#c9a24a}#rotP button{background:none;border:1px solid rgba(201,162,74,.5);color:#e8dcc0;border-radius:10px;padding:6px 8px;font:inherit;font-size:13px;white-space:nowrap}#rotB.on{outline:2px solid rgba(201,162,74,.8)}';
+  document.head.appendChild(st);document.body.appendChild(P);
+  const wb=document.getElementById("worldB");if(wb)wb.after(b);else document.getElementById("topl").appendChild(b);
+  const R=P.querySelector("#rotR");
+  b.onclick=()=>{P.classList.toggle("on");b.classList.toggle("on",P.classList.contains("on"))};
+  R.oninput=()=>{let d=+R.value;for(const k of[-180,-135,-90,-45,0,45,90,135,180])if(Math.abs(d-k)<=3)d=k;rotSet(d*Math.PI/180,1)};
+  R.onchange=()=>{R.value=Math.round((cam.rot||0)*180/Math.PI);try{save()}catch(e){}};
+  const step=d=>{rotSet((cam.rot||0)+d*Math.PI/180);try{save()}catch(e){}};
+  P.querySelector("#rotL").onclick=()=>step(-90);P.querySelector("#rotRt").onclick=()=>step(90);
+  P.querySelector("#rot0").onclick=()=>{rotSet(0);R.value=0};
+  setInterval(()=>{const h=!!SPECT;if(b.hidden!==h)b.hidden=h;if(h&&P.classList.contains("on"))P.classList.remove("on")},1000)})();
 
 /* ---------- Holomesa 2.0: login do Mestre e importação ---------- */
 $("#spGM").onclick=e=>{e.stopPropagation();$("#spGM").textContent="Abrindo o login…";window.__holoSignIn&&window.__holoSignIn()};
