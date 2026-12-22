@@ -87,7 +87,7 @@ body.imm #smkP{display:none!important}
 .perf p{margin:6px 2px 0;font-size:14px;font-style:italic;opacity:.75}
 </style>
 <section id="home" aria-label="Projetos">
-  <p class="ver">Versão 5.19 · edição Galáxia</p>
+  <p class="ver">Versão 5.20 · edição Galáxia</p>
   <h1>Holomesa</h1>
   <p class="sub">Escolha um projeto ou comece um novo.</p>
   <div id="plist"></div>
@@ -2993,7 +2993,7 @@ function liveState(){const now=performance.now();
   const I=[];for(const [u] of mv){const o=LV.get(u);if(o)I.push([u,...o])}
   if(now-sigT>2000||!sigC){sigC=sigOf(items);sigT=now}
   const off=items.filter(i=>i._off).slice(0,60).map(i=>i.u);
-  return {gm:1,p:pid,w:world,c:[Math.round(cam.x*10)/10,Math.round(cam.y*10)/10,Math.round(cam.z*1e5)/1e5],m:Math.min(RW,RH),rt:Math.round((cam.rot||0)*1000)/1000,av:"5.19.0",
+  return {gm:1,p:pid,w:world,c:[Math.round(cam.x*10)/10,Math.round(cam.y*10)/10,Math.round(cam.z*1e5)/1e5],m:Math.min(RW,RH),rt:Math.round((cam.rot||0)*1000)/1000,av:"5.20.0",
     b:battle?1:0,t:turb?1:0,g:{...grpOn},h:hyp&&hyp.it?[hyp.it.u,Math.round((now-hyp.t0)/250)*250]:0,
     cr:cruise&&!cruise.stopping&&cruise.it?[cruise.it.u,cruise.v,[...(cruise.cv||[])].filter(x=>x&&x!==cruise.it).slice(0,30).map(x=>x.u)]:0,mo:inMood.mv||0,wx:plWx||0,nv:plFog||0,rf:roofOn?1:0,so:shipOpen?1:0,pc:plCur||"",st:stars?1:0,co:core?1:0,vf:(fOn("cine")?1:0)|(fOn("nsh")?2:0),tb:tract?[tract.a,tract.b]:0,lo:lightsOff?1:0,fg:fogState(),sm:smkState(),ws:wait.on?[wait.msg,wait.ims.slice(0,10)]:0,mu:musState(),
     i:I,off,sig:sigC}}
@@ -3053,7 +3053,7 @@ function spApply(st){const now=performance.now();spLast=now;
   if(stale("c0",!st.cr&&!!cruise&&!cruise.stopping,1500))ORIG.stopCruise();
   if(cruise&&!cruise.stopping&&st.cr&&st.cr[2]){const want=new Set([cruise.it]);for(const u of st.cr[2]){const x=findU(u);if(x)want.add(x)}const cur=cruise.cv||new Set();let df=want.size!==cur.size;if(!df)for(const x of want)if(!cur.has(x)){df=true;break}if(df){cruise.cv=want;dirty=true}}
   if(stale("mo",(inMood.mv||0)!==(st.mo||0)&&world==="in",1500))ORIG.setMood(st.mo||0);
-  if(st.av&&st.av!=="5.19.0"&&st.av>"5.19.0"){try{const K="holo-up-"+st.av,n=+(sessionStorage.getItem(K)||0);if(n<2){sessionStorage.setItem(K,n+1);const u=new URL(location.href);u.searchParams.set("v",st.av+"-"+Date.now());location.replace(u.toString())}}catch(e){}}
+  if(st.av&&st.av!=="5.20.0"&&st.av>"5.20.0"){try{const K="holo-up-"+st.av,n=+(sessionStorage.getItem(K)||0);if(n<2){sessionStorage.setItem(K,n+1);const u=new URL(location.href);u.searchParams.set("v",st.av+"-"+Date.now());location.replace(u.toString())}}catch(e){}}
   if(st.w===world&&st.c){rotSet(st.rt||0);const k=Math.min(RW,RH)/(st.m||Math.min(RW,RH));spTgt={x:st.c[0],y:st.c[1],z:st.c[2]*k}}
   if(st.w===world){
     for(const e of st.i||[]){const it=items.find(i=>i.u===e[0]);if(!it){if(!spSigT)spSigT=now;continue}
@@ -3495,7 +3495,7 @@ liveState=function(){const st=_lvState();st.dp=[dcPerm.m,dcPerm.e];st.al=alertOn
 const _liveEv=liveEv;
 liveEv=function(f,a){if(pvt&&f!=="ws"&&(FLOWS[f]||f==="setWorld"||f==="goFloor"||pvt.w!==world||pvt.p!==pid))return;return _liveEv(f,a)};
 function pvOn(){if(pvt||!LIVE||!pid)return;let j="{}";try{j=JSON.stringify(_lvState())}catch(e){}
-  pvt={p:pid,w:world,c:[Math.round(cam.x*10)/10,Math.round(cam.y*10)/10,Math.round(cam.z*1e5)/1e5],m:Math.min(RW,RH),rt:Math.round((cam.rot||0)*1000)/1000,av:"5.19.0",z:cam.z,j};syncPv()}
+  pvt={p:pid,w:world,c:[Math.round(cam.x*10)/10,Math.round(cam.y*10)/10,Math.round(cam.z*1e5)/1e5],m:Math.min(RW,RH),rt:Math.round((cam.rot||0)*1000)/1000,av:"5.20.0",z:cam.z,j};syncPv()}
 function pvOff(back){if(!pvt)return;const P=pvt,same=P.p===pid&&P.w===world;
   if(back&&same){ORIG.camTo(P.c[0],P.c[1],P.z,450,()=>{if(pvt===P){pvt=null;syncPv()}});toast("De volta para onde os jogadores estão",1500);return}
   pvt=null;if(!same&&LIVE&&room){try{room.emit("ev",{f:"pvw",a:[world,world==="pl"?(plCur||""):""]}).catch(()=>{})}catch(e){}}
@@ -4038,7 +4038,12 @@ async function carcacaPack(){if(carcBusy||carcMiss||SPECT||mode!=="cloud"||!wind
   if(arr.some(i=>/carca[cç]a_a$/i.test(nm(i))&&(libOf(i.lib)||{}).v===10)){try{localStorage.setItem("holo-carcaca10-"+pid,"1")}catch(e){}return}
   carcBusy=true;try{
     const fr=[],ALL=[...CARC9.t,...CARC9.r,...CARC9.i];try{for(const R of ALL)fr.push(await carcGet(R.n))}
-    catch(e){carcMiss=true;toast("Para a cidade nova aparecer em Morrah, suba no GitHub os 6 Morrah_Carcaca_, os 17 Morrah_Telhados_ e os 2 Interior_Barraco_",6000);return}
+    catch(e){carcMiss=true;toast("A cidade de Morrah não veio do GitHub. Toque em 🏙️ Cidade para instalar na hora.",6000);return}
+    await carcInstall(mu,fr);try{const {F}=await cdFromGit(VILA_N);if(Object.keys(F).length)await vilaInstall(mu,F)}catch(e){}}
+  catch(e){toast("Não deu para ampliar a Carcaça agora. Tento de novo depois.",3000)}finally{carcBusy=false}}
+/* monta a cidade com os arquivos já em mãos (fr na ordem de CARC9.t, .r, .i) */
+async function carcInstall(mu,fr){
+    const S=surfOf(mu.u),arr=plCur===mu.u?plItems:S.items,nm=i=>{const l=libOf(i.lib);return l?l.name||"":""};
     toast("Montando a cidade nova dentro de Morrah…",0);
     const add=async(f,name,x,y,w,h,rf=0)=>{const meta={p:pid,kind:"map",type:"image",name,w,h,t:Date.now(),wd:"pl",v:10};
       const up=await assets.upload(f);const id=up.id,url=up.url||("/_blob/"+up.id);await db.doc("lib/"+id).set(meta);
@@ -4055,8 +4060,8 @@ async function carcacaPack(){if(carcBusy||carcMiss||SPECT||mode!=="cloud"||!wind
     arr.unshift(...TL,...IN);arr.push(...RF,...PN);if(typeof renderPoi==="function")setTimeout(renderPoi,0);if(typeof syncRfB==="function")setTimeout(syncRfB,0);
     S.bio=S.bio||"pantano";S.wx=S.wx||1;if(!camOk(S.cam)){S.cam={x:0,y:0,z:.08};if(plCur===mu.u)camP=S.cam}
     try{localStorage.setItem("holo-carcaca10-"+pid,"1")}catch(e){}
+    if(world==="pl"&&plCur===mu.u){items=plItems}
     renderLib();dirty=true;save();setTimeout(carcClean,3000);toast("A cidade nova (com a caverna) já está em Morrah. Dê zoom no planeta.",3500)}
-  catch(e){toast("Não deu para ampliar a Carcaça agora. Tento de novo depois.",3000)}finally{carcBusy=false}}
 setInterval(()=>{try{carcacaPack()}catch(e){}},4000);
 
 
@@ -4349,6 +4354,83 @@ const RT_STEPS=[
   P.addEventListener("pointerdown",e=>e.stopPropagation());P.addEventListener("wheel",e=>e.stopPropagation(),{passive:true});
   $("#rtNx").onclick=e=>{e.stopPropagation();run(rtPos)};$("#rtPv").onclick=e=>{e.stopPropagation();run(Math.max(0,rtPos-2))};
   window.__rtRun=run})();
+
+/* ---------- 5.20: botão 🏙️ Cidade — instala a cidade de Morrah e a população na hora ---------- */
+const VILA_ESC={"NPC_Vila_01":1.37,"NPC_Vila_02":0.97,"NPC_Vila_03":0.94,"NPC_Vila_04":0.9,"NPC_Vila_05":0.86,"NPC_Vila_06":1.05,"NPC_Vila_07":1.07,"NPC_Vila_08":0.95,"NPC_Vila_09":1.03,"NPC_Vila_10":1.05,"NPC_Vila_11":0.85,"NPC_Vila_12":0.91,"NPC_Vila_13":1.39,"NPC_Vila_14":0.97,"NPC_Vila_15":0.94,"NPC_Vila_16":1.07,"NPC_Vila_17":1.09,"NPC_Vila_18":1.05,"NPC_Gangue_01":1.22,"NPC_Gangue_02":0.96,"NPC_Gangue_03":1.18,"NPC_Gangue_04":1.01,"NPC_Gangue_05":1.37,"NPC_Gangue_06":0.93,"NPC_Gangue_07":1.27,"NPC_Gangue_08":0.87,"NPC_Gangue_09":0.89,"NPC_Gangue_10":1.34,"NPC_Gangue_11":1.41,"NPC_Gangue_12":0.98,"NPC_Cozinheira":1.0,"NPC_Garcom":0.95,"NPC_Mecanico":1.0,"NPC_Contrabandista":1.16,"NPC_Jogador":0.98,"NPC_Mistica":0.98};
+/* quem fica onde (nome do lugar no mapa) */
+const VILA_POS=(()=>{const m={};const vila=["Mercado","Cais Velho","Doca","Pousada","Casa da Beira","Popa","Proa","Pista de pouso","Cais dos Barcos","Casa do Pântano","Mercado","Doca","Popa","Cais Velho","Proa","Pousada","Mercado","Bar"];
+  vila.forEach((p,i)=>m["NPC_Vila_"+String(i+1).padStart(2,"0")]=p);
+  ["Esconderijo","Esconderijo","Esconderijo","Esconderijo","Esconderijo","Esconderijo","Ferro-velho","Ferro-velho","Ferro-velho","Ferro-velho","Cais da Caverna","Cais da Caverna"].forEach((p,i)=>m["NPC_Gangue_"+String(i+1).padStart(2,"0")]=p);
+  Object.assign(m,{NPC_Cozinheira:"Cantina",NPC_Garcom:"Cantina",NPC_Mecanico:"Oficina",NPC_Contrabandista:"Doca",NPC_Jogador:"Bar",NPC_Mistica:"Mercado"});return m})();
+const VILA_N=Object.keys(VILA_POS),CITY_N=()=>[...CARC9.t,...CARC9.r,...CARC9.i].map(R=>R.n);
+const VILA_RX=/^npc_(vila|gangue)_|^npc_(cozinheira|garcom|mecanico|contrabandista|jogador|mistica)$/i;
+
+function cdTarget(){if(world==="pl"&&plCur)return{u:plCur};
+  const src=world==="space"?items:spaceItems;return src.find(i=>/^morrah$/i.test(i.dest||""))||src.find(i=>/morrah/i.test(i.dest||""))||null}
+
+async function vilaInstall(mu,F){
+  const S=surfOf(mu.u),arr=plCur===mu.u?plItems:S.items,nm=i=>{const l=libOf(i.lib);return l?l.name||"":""};
+  const P={};for(const q of CARC9.p)P[q.d]=q;let n=0;
+  for(let k=arr.length-1;k>=0;k--)if(VILA_RX.test(nm(arr[k])))arr.splice(k,1);
+  let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};const cnt={};
+  for(const name of VILA_N){const f=F[name];if(!f)continue;const q=P[VILA_POS[name]];if(!q)continue;
+    const meta={p:pid,kind:"token",type:"image",name,w:420,h:420,t:Date.now(),wd:"pl",v:10};
+    const up=await assets.upload(f);const id=up.id,url=up.url||("/_blob/"+up.id);await db.doc("lib/"+id).set(meta);
+    const l={id,...meta,url};lib.push(l);allLib.push(l);
+    const j=cnt[q.d]=(cnt[q.d]||0)+1,a=j*2.39+rnd()*.6,rr=130+60*j+rnd()*80,sz=57*(VILA_ESC[name]||1);
+    arr.push({u:uid(),lib:id,kind:"token",x:q.x+Math.cos(a)*rr,y:q.y+Math.sin(a)*rr,w:sz,h:sz,r:rnd()*Math.PI*2,lock:false,fx:false});n++}
+  if(world==="pl"&&plCur===mu.u)items=plItems;
+  try{localStorage.setItem("holo-vila-"+pid,"1")}catch(e){}
+  renderLib();dirty=true;save();return n}
+
+/* junta os arquivos: do GitHub (fetch) ou do celular (lista de File) */
+async function cdFromGit(names){const F={},miss=[];for(const n of names){try{F[n]=await carcGet(n)}catch(e){miss.push(n)}}return{F,miss}}
+function cdFromPick(list){const F={};for(const f of list){const n=f.name.replace(/\.[^.]+$/,"").replace(/\s*\(\d+\)$/,"");F[n]=f}return F}
+
+async function cdRun(F){const mu=cdTarget();if(!mu){cdSay("Abra o planeta Morrah (ou fique no espaço com ele no mapa) e toque de novo.");return}
+  if(carcBusy){cdSay("Já estou montando, espera um pouco…");return}
+  const cityOk=CITY_N().every(n=>F[n]),vilaOk=VILA_N.filter(n=>F[n]).length;
+  if(!cityOk&&!vilaOk){cdSay("Não achei nenhum arquivo da cidade nem dos NPCs.");return}
+  carcBusy=true;try{
+    if(cityOk){cdSay("Montando a cidade… (não feche a mesa)");await carcInstall(mu,CITY_N().map(n=>F[n]))}
+    let n=0;if(vilaOk){cdSay("Espalhando a população…");n=await vilaInstall(mu,F)}
+    cdSay((cityOk?"Cidade pronta. ":"Cidade: faltam arquivos, mantive a atual. ")+(n?n+" moradores espalhados.":"Sem NPCs.")+" Use 🏠 para tirar o telhado.");
+    if(typeof renderPoi==="function")renderPoi();if(typeof syncRfB==="function")syncRfB()}
+  catch(e){cdSay("Deu erro no meio. Toque de novo.")}finally{carcBusy=false}}
+
+function cdSay(t){const s=document.getElementById("cdS");if(s)s.textContent=t;else toast(t,4000)}
+
+(function(){const after=document.getElementById("rtB")||document.getElementById("opB");if(!after)return;
+  const b=document.createElement("button");b.id="cdB";b.setAttribute("aria-label","Cidade e população");b.textContent="🏙️ Cidade";after.after(b);
+  const P=document.createElement("div");P.id="cdP";P.hidden=true;P.innerHTML=
+   '<div class="cdH">🏙️ Cidade de Morrah<button id="cdX" aria-label="Fechar">✕</button></div>'+
+   '<p id="cdS">Instala o mapa da cidade (com interiores e caverna) e espalha os 36 moradores. Tudo fica solto pra você mexer.</p>'+
+   '<button id="cdG">⬇️ Instalar pelo GitHub</button>'+
+   '<button id="cdF">📁 Escolher os arquivos no celular</button>'+
+   '<button id="cdR">🏠 Tirar / pôr os telhados</button>'+
+   '<input id="cdI" type="file" multiple accept="image/webp,.webp" hidden>';
+  document.body.appendChild(P);const st=document.createElement("style");st.textContent=
+   '#cdB{margin-left:6px}'+
+   '#cdP{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:60;width:min(92vw,380px);background:rgba(18,16,14,.96);border:1px solid rgba(230,180,110,.6);border-radius:14px;padding:12px;color:#f3e6d0;font:14px system-ui;box-shadow:0 8px 30px rgba(0,0,0,.6)}'+
+   '#cdP .cdH{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:16px;margin-bottom:6px}'+
+   '#cdP .cdH button{background:none;border:0;color:#fff;font-size:18px}'+
+   '#cdP p{margin:4px 0 10px;line-height:1.35;color:#e8d8bd}'+
+   '#cdP>button{display:block;width:100%;margin:6px 0;padding:11px;border-radius:10px;border:1px solid rgba(230,180,110,.5);background:rgba(60,44,26,.9);color:#ffe2b0;font:600 14px system-ui}'+
+   'body.spect #cdB,body.spect #cdP{display:none!important}';
+  document.head.appendChild(st);
+  const gm=()=>!!window.__holoGM&&!SPECT;
+  setInterval(()=>{b.style.display=gm()?"":"none"},1500);
+  b.onclick=()=>{if(!gm())return;P.hidden=!P.hidden};
+  P.querySelector("#cdX").onclick=()=>P.hidden=true;
+  P.querySelector("#cdG").onclick=async()=>{cdSay("Baixando do GitHub…");
+    const {F,miss}=await cdFromGit([...CITY_N(),...VILA_N]);
+    if(miss.length)cdSay("Faltam "+miss.length+" arquivos no GitHub (ex.: "+miss.slice(0,2).join(", ")+"). Vou instalar o que tiver…");
+    await cdRun(F)};
+  const I=P.querySelector("#cdI");
+  P.querySelector("#cdF").onclick=()=>{I.value="";I.click()};
+  I.onchange=async()=>{if(!I.files.length)return;cdSay(I.files.length+" arquivos escolhidos…");await cdRun(cdFromPick(I.files))};
+  P.querySelector("#cdR").onclick=()=>{const r=document.getElementById("rfB");if(r&&world==="pl"){r.click();cdSay(roofOn?"Telhados ligados.":"Telhados tirados — dá pra ver dentro das casas.")}else cdSay("Entre no planeta Morrah para mexer nos telhados.")};
+})();
 
 /* ---------- Holomesa 2.0: login do Mestre e importação ---------- */
 $("#spGM").onclick=e=>{e.stopPropagation();$("#spGM").textContent="Abrindo o login…";window.__holoSignIn&&window.__holoSignIn()};
